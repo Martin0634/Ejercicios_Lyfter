@@ -12,16 +12,17 @@ class StudentGrades:
         print(f"Science grade: {self.science_grade}")
     
     def value_numbers(func):
-        def wrapper(self, new_math_grade, new_spanish_grade, new_english_grade, new_science_grade, *args):
+        def wrapper(self, *args):
             print("Validating parameter values are actually numbers.")
-            try:
-                if not float(new_math_grade) and not float(new_spanish_grade) and not float(new_english_grade) and not float(new_science_grade):
-                    raise ValueError("Not all parameters are numbers. Please check.")
-                else:
-                    func(self, new_math_grade, new_spanish_grade, new_english_grade, new_science_grade, *args)
-                    print("All data updated.")
-            except ValueError as err:
-                print("Not all parameters are numbers. Please check.")
+            flag = False
+            for arg in args:
+                if not isinstance(arg, (int, float)):
+                    flag = True
+            if flag:
+                raise ValueError(f"All values must be numbers.")
+            else:
+                func(self, *args)
+                print("All data updated.")
         return wrapper
     
     @value_numbers
@@ -39,12 +40,12 @@ def main():
         science_grade = 91
     )
     
+    student.show_grades()
     
-    student.show_grades()
-    student.update_grades('Noventa', 50, 72, 63)
-    student.show_grades()
-    student.update_grades('90', 50, 72, 63)
-    student.show_grades()
+    try:
+       student.update_grades('Noventa', 50, 72, 63)
+    except ValueError as err:
+        print(f"Can't upload grades. {err}")
 
 if __name__ == '__main__':
     main()
