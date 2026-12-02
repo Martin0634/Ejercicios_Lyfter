@@ -15,6 +15,9 @@ class DoubleEndedQueue:
         self.tail = tail
     
     def print_structure(self):
+        if not self.head:
+            print("No nodes in structure.")
+            return
         current_node = self.head
         while (current_node is not None):
             print(f"\t {current_node.data}")
@@ -37,6 +40,10 @@ class DoubleEndedQueue:
         new_node.next = current_node
 
     def pop_right(self):
+        if self.head == self.tail:
+            self.tail = None
+            self.head = None
+            return
         if self.head and self.tail:
             current_node = self.head
             while (current_node.next is not self.tail):
@@ -80,6 +87,18 @@ def main():
     
     print("\nPop left")
     my_double_ended_queue.pop_left()
+    my_double_ended_queue.print_structure()
+    
+    print("\nPop right")
+    my_double_ended_queue.pop_right()
+    my_double_ended_queue.print_structure()
+    
+    print("\nPop right")
+    my_double_ended_queue.pop_right()
+    my_double_ended_queue.print_structure()
+    
+    print("\nPop right")
+    my_double_ended_queue.pop_right()
     my_double_ended_queue.print_structure()
 
 if __name__ == '__main__':
