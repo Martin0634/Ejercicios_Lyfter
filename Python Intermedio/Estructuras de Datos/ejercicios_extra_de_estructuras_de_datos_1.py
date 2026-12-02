@@ -26,7 +26,8 @@ class Queue:
                 current_node = current_node.next
             print(f"\t{result}")
     
-    def enqueue(self, new_node):
+    def enqueue(self, new_node_data):
+        new_node = Node(new_node_data)
         if self.head is None:
             self.head = new_node
             result = new_node.data
@@ -51,9 +52,9 @@ class Queue:
         
 
 def main():
-    node_1 = Node('A')
-    node_2 = Node('B')
-    node_3 = Node('C')
+    node_1 = 'A'
+    node_2 = 'B'
+    node_3 = 'C'
     
     #Creating structure
     q = Queue()
