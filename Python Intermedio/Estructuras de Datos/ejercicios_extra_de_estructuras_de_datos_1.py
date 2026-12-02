@@ -20,9 +20,9 @@ class Queue:
             result = ''
             while current_node is not None:
                 if result == '':
-                    result += current_node.data
+                    result += str(current_node.data)
                 else:
-                    result = result + ' -> ' + current_node.data
+                    result = result + ' -> ' + str(current_node.data)
                 current_node = current_node.next
             print(f"\t{result}")
     
@@ -30,15 +30,15 @@ class Queue:
         new_node = Node(new_node_data)
         if self.head is None:
             self.head = new_node
-            result = new_node.data
+            result = str(new_node.data)
         else:
-            result = self.head.data + ' -> '
+            result = str(self.head.data) + ' -> '
             current_node = self.head
             while current_node.next is not None:
                 current_node = current_node.next
-                result += current_node.data + ' -> '
+                result += str(current_node.data) + ' -> '
             current_node.next = new_node
-            result += new_node.data
+            result += str(new_node.data)
         print(f"\t{result}")
     
     def dequeue(self):
@@ -52,7 +52,7 @@ class Queue:
         
 
 def main():
-    node_1 = 'A'
+    node_1 = ['A']
     node_2 = 'B'
     node_3 = 'C'
     
