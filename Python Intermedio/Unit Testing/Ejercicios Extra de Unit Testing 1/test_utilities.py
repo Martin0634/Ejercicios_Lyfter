@@ -15,6 +15,18 @@ class TestSumNums(unittest.TestCase):
         # Assert
         self.assertEqual(result, expected)
     
+    def test_sum_nums_happy_path(self):
+            # Arrange
+            nums_list = [0 for _ in range(10)]
+            print(nums_list)
+            
+            # Act
+            result = sum_nums(nums_list)
+            expected = sum(nums_list)
+            
+            # Assert
+            self.assertEqual(result, expected)
+    
     def test_sum_nums_empty_list(self):
         # Arrange
         nums_list = []
