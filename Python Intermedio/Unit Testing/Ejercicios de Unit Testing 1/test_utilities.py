@@ -15,7 +15,7 @@ def test_bubble_sort_for_short_list():
 
 def test_bubble_sort_for_long_list():
     # Arrange
-    my_long_list = [random.randint(-1000, 1000) for _ in range(100)]
+    my_long_list = [random.randint(-1000, 1000) for _ in range(110)]
     
     # Act
     bubble_sort(my_long_list)
@@ -27,9 +27,11 @@ def test_bubble_sort_with_empty_list():
     # Arrange
     my_empty_list = []
     
-    # Act and Assert
-    with pytest.raises(ValueError):
-        bubble_sort(my_empty_list)
+    # Act
+    result = bubble_sort(my_empty_list)
+    
+    # Assert
+    assert result == False
 
 def test_bubble_sort_with_not_list_type_argument():
     # Arrange

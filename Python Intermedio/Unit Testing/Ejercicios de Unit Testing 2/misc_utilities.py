@@ -1,6 +1,6 @@
 def sum_list(my_list):
     if len(my_list) == 0:
-        raise ValueError("Empty list.")
+        return False
     total = 0
     for item in my_list:
         if not isinstance(item, (int, float)):
@@ -9,11 +9,9 @@ def sum_list(my_list):
     return total
 
 def upside_down_string (string_variable=None):
-    if len(string_variable) == 0:
-            raise ValueError("String is empty.")
-    if not string_variable:
+    if string_variable is None:
         raise TypeError("No argument found.")
-    if not isinstance(string_variable(str)):
+    if not isinstance(string_variable,(str)):
         raise TypeError("Argument is not a string.")
     new_string = ''
     for char in range(len(string_variable)-1,-1,-1):
@@ -21,11 +19,12 @@ def upside_down_string (string_variable=None):
     return new_string
 
 def count_uppercase_lowercase(string=None):
-    if len(string) == 0:
-            raise ValueError("String is empty.")
-    if not string:
+    if string is None:
         raise TypeError("No argument found.")
-    if not isinstance(string(str)):
+    if len(string) == 0:
+        print("String is empty.")
+        return False
+    if not isinstance(string,(str)):
         raise TypeError("Argument is not a string.")
     count_uppercase = 0
     count_lowercase = 0
@@ -40,17 +39,19 @@ def count_uppercase_lowercase(string=None):
                 count_special +=1
     if count_special == 0:
         print(f"La frase tiene {count_uppercase} mayusculas y {count_lowercase} minusculas. ")
+        return True
     else:
         print(f"La frase tiene {count_uppercase} mayusculas, {count_lowercase} minusculas y {count_special} caracteres espciales. ")
+        return True
 
 def string_to_list(string):
-    if len(string) == 0:
-            raise ValueError("String is empty.")
-    if not string:
-        raise TypeError("No argument found.")
-    if not isinstance(string(str)):
-        raise TypeError("Argument is not a string.")
     words_list = []
+    if string is None:
+        raise TypeError("No argument.")
+    if string == '':
+        return words_list
+    if not isinstance(string,(str)):
+        raise TypeError("Argument is not a string.")
     count_hyphen = 0
     words_list.append('')
     for char in range(len(string)):
@@ -59,15 +60,15 @@ def string_to_list(string):
             words_list.append('')
         else:
             words_list[count_hyphen] = words_list[count_hyphen] + string[char]
-    return (words_list)
+    return words_list
 
-def prime_number_list(user_list):
-    if len(user_list) == 0:
-        raise ValueError("List is empty.")
-    if not isinstance(user_list(list)):
+def prime_number_list(user_list=None):
+    if user_list is None:
+        raise TypeError('No argument.')
+    if not isinstance(user_list,(list)):
         raise TypeError("Argument is not a list.")
     for item in user_list:
-        if not isinstance(item(int)):
+        if not isinstance(item,(int)):
             raise TypeError("Not all elements are natural numbers.")
     prime_numbers = []
     for item in user_list:

@@ -2,7 +2,7 @@ def bubble_sort(my_list):
     if not isinstance(my_list, (list)):
         raise TypeError("Parameter is not a list.")
     if len(my_list) == 0:
-        raise ValueError("Empty list.")
+        return False
     print(my_list)
     swaps = 0
     loops = 0
