@@ -1,12 +1,12 @@
 import FreeSimpleGUI as sg
 from actions import validate_input_text_field, save_new_category, sort_categories_by_type, get_today_date, validate_date, validate_input_amount, add_transaction_to_transactions_data, validate_file_name, filter_transactions_by_date, object_to_list, get_row_color
-from data import get_transactions_data, save_data_to_csv, export_data_to_new_file
+from data import get_transactions_data, save_data_to_csv, export_data_to_new_file, save_category_to_csv, get_categories_data
 from const import HEADERS
 from class_utilities import Transaction
 
 def main_interface():
     flag_transactions_added = False
-    if get_transactions_data():
+    if get_transactions_data() and get_categories_data():
         flag_loaded_data = True
     else:
         flag_loaded_data = False
@@ -155,6 +155,7 @@ def save_new_category_interface(transaction_type, category_name, category_color)
             break
         if event == 'confirm_new_category':
             if save_new_category(transaction_type, category_name, category_color):
+                save_category_to_csv()
                 sg.popup('Category saved.', title='Personal Finance Manager - Saved Category')
                 window.close()
                 break

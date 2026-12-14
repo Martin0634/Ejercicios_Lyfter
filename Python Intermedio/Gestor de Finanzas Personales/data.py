@@ -1,5 +1,5 @@
 import csv
-from const import CSV_PATH
+from const import CSV_PATH, CATEGORIES_CSV_PATH
 from class_utilities import Transaction, TransactionCategories
 
 def get_transactions_data():
@@ -24,6 +24,21 @@ def get_transactions_data():
     except FileNotFoundError as err:
         return False
 
+def get_categories_data():
+    try:
+        with open(CATEGORIES_CSV_PATH, 'r', encoding='utf-8') as file:
+            categories_data = csv.DictReader(file)
+            for category in categories_data:
+                new_category = TransactionCategories(
+                    category[categories_data.fieldnames[0]],
+                    category[categories_data.fieldnames[1]],
+                    category[categories_data.fieldnames[2]]
+                    )
+                new_category.add_new_category()
+        return True
+    except FileNotFoundError as err:
+        return False
+
 def save_data_to_csv():
     if not Transaction.all_transactions_data:
         return False
@@ -34,6 +49,20 @@ def save_data_to_csv():
             writer = csv.DictWriter(file, fieldnames=headers)
             writer.writeheader()
             writer.writerows(data_to_dict)
+            return True
+    except FileNotFoundError as err:
+        return False
+
+def save_category_to_csv():
+    if not TransactionCategories.all_categories:
+        return False
+    try:
+        with open(CATEGORIES_CSV_PATH, 'w', encoding='utf-8', newline='') as file:
+            categories_to_dict = TransactionCategories.categories_to_dict()
+            headers = list(categories_to_dict[0].keys())
+            writer = csv.DictWriter(file, fieldnames=headers)
+            writer.writeheader()
+            writer.writerows(categories_to_dict)
             return True
     except FileNotFoundError as err:
         return False

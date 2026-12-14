@@ -13,6 +13,19 @@ class TransactionCategories:
             all_categories_list.append(item.name)
         return all_categories_list
     
+    @staticmethod
+    def categories_to_dict():
+        data_list = []
+        data_dict = {}
+        for category in TransactionCategories.all_categories:
+            data_dict = {
+                'Type': category.transaction_type.title(),
+                'Name': category.name.title(),
+                'BG Color': category.background_color
+            }
+            data_list.append(data_dict)
+        return data_list
+    
     def add_new_category(self):
         flag_found = False
         for category in TransactionCategories.all_categories:

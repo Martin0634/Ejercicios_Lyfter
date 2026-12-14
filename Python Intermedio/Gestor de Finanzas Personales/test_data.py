@@ -69,6 +69,62 @@ def test_get_transactions_data_empty_csv(tmp_path, monkeypatch):
     mock_category_cls.assert_not_called()
     mock_transaction_cls.assert_not_called()
 
+def test_get_categories_data_happy_path(tmp_path, monkeypatch):
+    # Arrange
+    fake_csv = tmp_path / "transactions.csv"
+    fake_csv.write_text(
+        "Type,Category,BG color\n"
+        "Income,Salary,#2a9d8f\n"
+        "Expense,Rent,#c1121f\n",
+        encoding="utf-8",
+        )
+    
+    mock_category_cls = MagicMock()
+
+    monkeypatch.setattr(data, "CATEGORIES_CSV_PATH", fake_csv)
+    monkeypatch.setattr(data, "TransactionCategories", mock_category_cls)
+    
+    # Act
+    result = data.get_categories_data()
+        
+    # Assert
+    assert result is True
+    assert mock_category_cls.call_count == 2
+    
+    #for TransactionCategory object
+    mock_category_cls.assert_any_call("Income", "Salary", "#2a9d8f")
+    mock_category_cls.return_value.add_new_category.assert_called()
+    
+
+def test_get_categories_data_file_not_found(tmp_path, monkeypatch):
+    # Arrange
+    missing_csv = tmp_path / "does_not_exist.csv"
+    monkeypatch.setattr(data, "CATEGORIES_CSV_PATH", missing_csv)
+
+    # Act
+    result = data.get_categories_data()
+
+    # Assert
+    assert result is False
+
+def test_get_categories_data_empty_csv(tmp_path, monkeypatch):
+    # Arrange
+    empty_csv = tmp_path / "empty.csv"
+    empty_csv.write_text("", encoding="utf-8")
+
+    mock_category_cls = MagicMock()
+    mock_transaction_cls = MagicMock()
+
+    # Act
+    monkeypatch.setattr(data, "CATEGORIES_CSV_PATH", empty_csv)
+    monkeypatch.setattr(data, "TransactionCategories", mock_category_cls)
+
+    result = data.get_categories_data()
+
+    # Assert
+    assert result is True
+    mock_category_cls.assert_not_called()
+
 
 #save_data_to_csv()
 def test_save_data_to_csv_happy_path(tmp_path, monkeypatch):
