@@ -6,7 +6,7 @@ from class_utilities import Transaction
 
 def main_interface():
     flag_transactions_added = False
-    if get_transactions_data() and get_categories_data():
+    if get_transactions_data() or get_categories_data():
         flag_loaded_data = True
     else:
         flag_loaded_data = False
