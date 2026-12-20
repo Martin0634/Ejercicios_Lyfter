@@ -185,7 +185,7 @@ def add_transaction_interface(transaction_type):
     save_btn = sg.Button('Save ' + transaction_type.title(), key='save_transaction', disabled=True, enable_events=True)
     
     layout = [
-        [sg.Text("PERSONAL FINANCES MANAGER - NEW INCOME")],
+        [sg.Text("PERSONAL FINANCES MANAGER - NEW TRANSACTION")],
         [sg.Text(transaction_type.title() + ' Date (yyyy-mm-dd):'), sg.Input(default_text=get_today_date(), key='transaction_date', enable_events=True, size=15)],
         [sg.Text('Category:'), sg.Combo(categories, default_value='Select a category', key='transaction_category', enable_events=True, auto_size_text=True)],
         [sg.Text(transaction_type.title() + ' Amount: $'), sg.Input(key='transaction_amount', enable_events=True, size=15)],
