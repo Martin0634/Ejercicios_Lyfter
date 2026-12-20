@@ -1,13 +1,13 @@
 import csv
 from const import CSV_PATH, CATEGORIES_CSV_PATH
-from class_utilities import Transaction, TransactionCategories
+from class_utilities import Transaction, TransactionCategory
 
 def get_transactions_data():
     try:
         with open(CSV_PATH, 'r', encoding='utf-8') as file:
             personal_finance_manager_data = csv.DictReader(file)
             for transaction in personal_finance_manager_data:
-                new_category = TransactionCategories(
+                new_category = TransactionCategory(
                     transaction[personal_finance_manager_data.fieldnames[4]],
                     transaction[personal_finance_manager_data.fieldnames[3]],
                     transaction[personal_finance_manager_data.fieldnames[5]]
@@ -29,7 +29,7 @@ def get_categories_data():
         with open(CATEGORIES_CSV_PATH, 'r', encoding='utf-8') as file:
             categories_data = csv.DictReader(file)
             for category in categories_data:
-                new_category = TransactionCategories(
+                new_category = TransactionCategory(
                     category[categories_data.fieldnames[0]],
                     category[categories_data.fieldnames[1]],
                     category[categories_data.fieldnames[2]]
@@ -44,21 +44,23 @@ def save_data_to_csv():
         return False
     try:
         with open(CSV_PATH, 'w', encoding='utf-8', newline='') as file:
-            data_to_dict = Transaction.to_dict()
+            data_to_dict = Transaction.switching_data_output('dict')
             headers = list(data_to_dict[0].keys())
             writer = csv.DictWriter(file, fieldnames=headers)
             writer.writeheader()
             writer.writerows(data_to_dict)
-            return True
+            return True, 'Data saved to file.'
     except FileNotFoundError as err:
-        return False
+        return False, 'Error saving file. Destination folder not found.'
+    except PermissionError as err:
+        return False, 'Error saving file. Access denied.'
 
 def save_category_to_csv():
-    if not TransactionCategories.all_categories:
+    if not TransactionCategory.all_categories:
         return False
     try:
         with open(CATEGORIES_CSV_PATH, 'w', encoding='utf-8', newline='') as file:
-            categories_to_dict = TransactionCategories.categories_to_dict()
+            categories_to_dict = TransactionCategory.categories_to_dict()
             headers = list(categories_to_dict[0].keys())
             writer = csv.DictWriter(file, fieldnames=headers)
             writer.writeheader()
@@ -69,16 +71,16 @@ def save_category_to_csv():
 
 def export_data_to_new_file(user_path):
     if not Transaction.all_transactions_data:
-        return 'No data to export.'
+        return False, 'No data to export.'
     try:
         with open(user_path, 'w', encoding='utf-8', newline='') as file:
-            data_to_dict = Transaction.to_dict(export=True)
+            data_to_dict = Transaction.switching_data_output('dict', export=True)
             totals = ['Totals']
             total_income = ['Total Income: $' + str(Transaction.get_total_income())]
             total_expense = ['Total Expense: $' + str(Transaction.get_total_expense())]
             balance = ['Balance: $' + str(Transaction.get_balance())]
             headers = list(data_to_dict[0].keys())
-            data_to_list = Transaction.to_list(export=True)
+            data_to_list = Transaction.switching_data_output('list', export=True)
             writer = csv.writer(file)
             writer.writerow(headers)
             writer.writerows(data_to_list)
@@ -88,6 +90,8 @@ def export_data_to_new_file(user_path):
             writer.writerow(total_income)
             writer.writerow(total_expense)
             writer.writerow(balance)
-            return True
+            return True, f'File saved. {user_path}'
+    except FileNotFoundError as err:
+        return False, 'Error saving file. Destination folder not found.'
     except PermissionError as err:
-        return False
+        return False, 'Error saving file. Access denied.'

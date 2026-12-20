@@ -1,77 +1,84 @@
-from class_utilities import TransactionCategories, Transaction
+from class_utilities import TransactionCategory, Transaction
 from datetime import date, datetime
+import math
 
 def validate_input_text_field(value):
     if not isinstance(value,(str)):
-        return False
-    if len(value.strip()) < 3:
-        return 'Enter at least 3 characters.'
-    elif len(value.strip()) > 50:
-        return 'Enter up to 50 characters.'
+        return False, 'Input must be text.'
+    cleaned_input = value.strip()
+    if len(cleaned_input) < 3:
+        return False, 'Enter at least 3 characters.'
+    elif len(cleaned_input) > 50:
+        return False, 'Enter up to 50 characters.'
     else:
-        return True
+        return True, ''
+
 
 def validate_input_amount(amount):
-    result = ''
-    if '.' in amount:
-        if len(amount.split('.')[1]) > 2:
-            result = 'No more than two decimals.'
-            return result
+    if not isinstance(amount,(str, int, float)) or isinstance(amount,bool):
+            return False, 'Enter a valid amount.'
+    cleaned_input = str(amount).strip()
+    if "e" in cleaned_input.lower():
+        return False, 'Enter a valid amount.'
     try:
-        amount = float(amount)
+        parsed_input = float(amount)
     except ValueError:
-        result = 'Enter a valid amount.'
-        return result
-    if not isinstance(amount,(float)):
-        result = 'Enter a valid amount.'
-        return result
-    elif float(amount) < 0:
-        result = 'Amount must be greater than 0.'
-        return result
-    else:
-        return True
+        return False, 'Enter a valid amount.'
+    if not math.isfinite(parsed_input):
+        return False, 'Enter a valid amount.'
+    if parsed_input <= 0:
+        return False, 'Amount must be greater than 0.'
+    if '.' in cleaned_input and len(cleaned_input.split('.')[1]) > 2:
+        return False, 'No more than two decimals.'
+    return True, ''
 
 def validate_date(user_date):
-    result = ''
+    if not isinstance(user_date, str):
+        return False, 'Enter a valid date format (yyyy-mm-dd).'
     try:
-        valid_date = date.fromisoformat(user_date)
+        valid_date = date.fromisoformat(user_date.strip())
     except ValueError:
-        result = 'Enter a valid format date (yyyy-mm-dd).'
-        return result
-    today_date = date.today()
-    if valid_date > today_date:
-        result = 'Date can not be in the future.'
-        return result
-    return True
+        return False, 'Enter a valid date format (yyyy-mm-dd).'
+    if valid_date.isoformat() != user_date.strip():
+        return False, 'Enter a valid date format (yyyy-mm-dd).'
+    if valid_date > date.today():
+        return False, 'Date cannot be in the future.'
+    return True, ''
 
 def validate_file_name(file_name):
-    if len(file_name) < 1:
-        return False
-    for char in file_name:
-        if not char.isalnum() and char != ' ':
-            return False
-    return True
+    if not isinstance(file_name, str) or not file_name.strip():
+        return False, 'Enter a file name.'
+    if '.csv' in file_name or '.xls' in file_name:
+        return False, "Don't include the file extension. Enter file name only."
+    if not all(char.isalnum() or char in (" ", "_", "-", ".") for char in file_name):
+        return False, 'Use only letters, numbers, spaces, hyphens, underscores or dots.'
+    return True, ''
+
+def validate_file_folder(path):
+    if not path:
+        return False, 'Select location folder.'
+    else:
+        return True, ''
+
+def validate_category(category):
+    if category == 'Select a category':
+        return False, 'Select a category.'
+    else:
+        return True, ''
 
 def save_new_category(transaction_type, category_name, category_color):
-    for category in TransactionCategories.all_categories:
+    for category in TransactionCategory.all_categories:
         if category.transaction_type.strip().lower() == transaction_type.strip().lower() and category.name.strip().lower() == category_name.strip().lower():
             return False
-    new_category = TransactionCategories(transaction_type.strip().lower(), category_name.strip().lower(), category_color.strip())
+    new_category = TransactionCategory(transaction_type.strip().lower(), category_name.strip().lower(), category_color.strip())
     new_category.add_new_category()
     return True
-
-def sort_categories_by_type(transaction_type):
-    category_by_type = []
-    for item in TransactionCategories.all_categories:
-        if item.transaction_type.strip().lower() == transaction_type.strip().lower():
-            category_by_type.append(item)
-    return category_by_type
 
 def get_today_date():
     return datetime.now().strftime("%Y-%m-%d")
 
 def add_transaction_to_transactions_data(transaction):
-    new_category = TransactionCategories(
+    new_category = TransactionCategory(
         transaction[4].capitalize(),
         transaction[3].capitalize(),
         transaction[5].strip()

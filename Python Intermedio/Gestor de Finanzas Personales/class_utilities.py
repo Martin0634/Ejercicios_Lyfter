@@ -1,4 +1,4 @@
-class TransactionCategories:
+class TransactionCategory:
     all_categories = []
     
     def __init__(self, transaction_type, name, background_color):
@@ -9,7 +9,7 @@ class TransactionCategories:
     @staticmethod
     def get_all_categories():
         all_categories_list = []
-        for item in TransactionCategories.all_categories:
+        for item in TransactionCategory.all_categories:
             all_categories_list.append(item.name)
         return all_categories_list
     
@@ -17,7 +17,7 @@ class TransactionCategories:
     def categories_to_dict():
         data_list = []
         data_dict = {}
-        for category in TransactionCategories.all_categories:
+        for category in TransactionCategory.all_categories:
             data_dict = {
                 'Type': category.transaction_type.title(),
                 'Name': category.name.title(),
@@ -26,13 +26,21 @@ class TransactionCategories:
             data_list.append(data_dict)
         return data_list
     
+    @staticmethod
+    def sort_categories_by_type(transaction_type):
+        categories_by_type = []
+        for item in TransactionCategory.all_categories:
+            if item.transaction_type.strip().lower() == transaction_type.strip().lower():
+                categories_by_type.append(item)
+        return categories_by_type
+    
     def add_new_category(self):
         flag_found = False
-        for category in TransactionCategories.all_categories:
+        for category in TransactionCategory.all_categories:
             if category.transaction_type.strip().lower() == self.transaction_type.strip().lower() and category.name.strip().lower() == self.name.strip().lower():
                 flag_found = True
         if not flag_found:
-            TransactionCategories.all_categories.append(self)
+            TransactionCategory.all_categories.append(self)
 
 class Transaction:
     all_transactions_data = []
@@ -49,53 +57,33 @@ class Transaction:
         Transaction.all_transactions_data.append(self)
     
     @staticmethod
-    def to_dict(export=None):
+    def switching_data_output(data_type, export=None):
         data_list = []
-        data_dict = {}
+        new_transaction = {}
         for transaction in Transaction.all_transactions_data:
-            if export:
-                data_dict = {
+            if data_type.strip().lower() == 'dict':
+                new_transaction = {
                     'Date': transaction.date,
                     'Description': transaction.description.title(),
                     'Amount': round(float(transaction.amount), 2),
                     'Category': transaction.category.title(),
                     'Type': transaction.type.title(),
                 }
-            else:
-                data_dict = {
-                    'Date': transaction.date,
-                    'Description': transaction.description.title(),
-                    'Amount': round(float(transaction.amount), 2),
-                    'Category': transaction.category.title(),
-                    'Type': transaction.type.title(),
-                    'Background Color': transaction.background_color.strip()
-                }
-            data_list.append(data_dict)
-        return data_list
-    
-    @staticmethod
-    def to_list(export=None):
-        data_list = []
-        for transaction in Transaction.all_transactions_data:
-            if export:
-                new_transaction = [
-                    transaction.date,
-                    transaction.description.title(),
-                    round(float(transaction.amount), 2),
-                    transaction.category.title(),
-                    transaction.type.title(),
-                ]
-                
-            else:
-                new_transaction = [
-                    transaction.date,
-                    transaction.description.title(),
-                    round(float(transaction.amount), 2),
-                    transaction.category.title(),
-                    transaction.type.title(),
-                    transaction.background_color.strip()
-                ]
+                if not export:
+                    new_transaction.update({'Background Color': transaction.background_color.strip()})
             
+            if data_type.strip().lower() == 'list':
+                new_transaction = [
+                    transaction.date,
+                    transaction.description.title(),
+                    round(float(transaction.amount), 2),
+                    transaction.category.title(),
+                    transaction.type.title(),
+                ]
+                    
+                if not export:
+                    new_transaction.append(transaction.background_color.strip())
+                
             data_list.append(new_transaction)
         return data_list
     

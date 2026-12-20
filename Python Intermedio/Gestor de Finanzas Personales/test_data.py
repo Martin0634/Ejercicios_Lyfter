@@ -17,7 +17,7 @@ def test_get_transactions_data_happy_path(tmp_path, monkeypatch):
     mock_transaction_cls = MagicMock()
 
     monkeypatch.setattr(data, "CSV_PATH", fake_csv)
-    monkeypatch.setattr(data, "TransactionCategories", mock_category_cls)
+    monkeypatch.setattr(data, "TransactionCategory", mock_category_cls)
     monkeypatch.setattr(data, "Transaction", mock_transaction_cls)
     
     # Act
@@ -59,7 +59,7 @@ def test_get_transactions_data_empty_csv(tmp_path, monkeypatch):
 
     # Act
     monkeypatch.setattr(data, "CSV_PATH", empty_csv)
-    monkeypatch.setattr(data, "TransactionCategories", mock_category_cls)
+    monkeypatch.setattr(data, "TransactionCategory", mock_category_cls)
     monkeypatch.setattr(data, "Transaction", mock_transaction_cls)
 
     result = data.get_transactions_data()
@@ -82,7 +82,7 @@ def test_get_categories_data_happy_path(tmp_path, monkeypatch):
     mock_category_cls = MagicMock()
 
     monkeypatch.setattr(data, "CATEGORIES_CSV_PATH", fake_csv)
-    monkeypatch.setattr(data, "TransactionCategories", mock_category_cls)
+    monkeypatch.setattr(data, "TransactionCategory", mock_category_cls)
     
     # Act
     result = data.get_categories_data()
@@ -117,7 +117,7 @@ def test_get_categories_data_empty_csv(tmp_path, monkeypatch):
 
     # Act
     monkeypatch.setattr(data, "CATEGORIES_CSV_PATH", empty_csv)
-    monkeypatch.setattr(data, "TransactionCategories", mock_category_cls)
+    monkeypatch.setattr(data, "TransactionCategory", mock_category_cls)
 
     result = data.get_categories_data()
 
@@ -151,13 +151,13 @@ def test_save_data_to_csv_happy_path(tmp_path, monkeypatch):
 
     monkeypatch.setattr(data, "CSV_PATH", fake_csv)
     monkeypatch.setattr(data.Transaction, "all_transactions_data", [object()])
-    monkeypatch.setattr(data.Transaction, "to_dict", lambda: sample_rows)
+    monkeypatch.setattr(data.Transaction, "switching_data_output", lambda data_type='dict': sample_rows)
 
     # Act
     result = data.save_data_to_csv()
 
     # Assert
-    assert result is True
+    assert result == (True, 'Data saved to file.')
     assert fake_csv.exists()
 
     with open(fake_csv, "r", encoding="utf-8", newline="") as file:
@@ -175,7 +175,7 @@ def test_save_data_to_csv_missing_directory(tmp_path, monkeypatch):
     result = data.save_data_to_csv()
 
     # Assert
-    assert result is False
+    assert result == (False, 'Error saving file. Destination folder not found.')
 
 def test_save_data_to_csv_no_data(tmp_path, monkeypatch):
     # Arrange
@@ -201,11 +201,11 @@ def test_export_data_no_data(tmp_path, monkeypatch):
     result = data.export_data_to_new_file(export_file)
 
     # Assert
-    assert result == "No data to export."
+    assert result == (False, "No data to export.")
     assert not export_file.exists()
 
 
-def test_export_data_happy_path(tmp_path, monkeypatch):
+def test_export_data_to_new_file_happy_path(tmp_path, monkeypatch):
     # Arrange
     export_file = tmp_path / "export.csv"
     sample_dict = [
@@ -216,10 +216,15 @@ def test_export_data_happy_path(tmp_path, monkeypatch):
         ["2026-12-10", "December wage", "2500.00"],
         ["2026-12-11", "Hannaford", "85.50"],
     ]
+    
+    def fake_switching_data_output(data_type, export=None):
+        if data_type == "dict":
+            return sample_dict
+        if data_type == "list":
+            return sample_list
 
     monkeypatch.setattr(data.Transaction, "all_transactions_data", [object()])
-    monkeypatch.setattr(data.Transaction, "to_dict", lambda export=False: sample_dict)
-    monkeypatch.setattr(data.Transaction, "to_list", lambda export=False: sample_list)
+    monkeypatch.setattr(data.Transaction, "switching_data_output", fake_switching_data_output)
     monkeypatch.setattr(data.Transaction, "get_total_income", lambda: 2500.00)
     monkeypatch.setattr(data.Transaction, "get_total_expense", lambda: 85.50)
     monkeypatch.setattr(data.Transaction, "get_balance", lambda: 2414.50)
@@ -228,7 +233,7 @@ def test_export_data_happy_path(tmp_path, monkeypatch):
     result = data.export_data_to_new_file(export_file)
 
     # Assert
-    assert result is True
+    assert result == (True, f'File saved. {export_file}')
     assert export_file.exists()
 
     with open(export_file, "r", encoding="utf-8", newline="") as file:
@@ -261,4 +266,56 @@ def test_export_data_permission_error(tmp_path, monkeypatch):
     result = data.export_data_to_new_file(export_file)
 
     #Assert
+    assert result == (False, 'Error saving file. Access denied.')
+
+# save_category_to_csv()
+def test_save_category_to_csv_happy_path(tmp_path, monkeypatch):
+    # Arrange
+    fake_csv = tmp_path / "categories.csv"
+    sample_rows = [
+        {"Type": "Income", "Name": "Salary", "BG Color": "#2a9d8f"},
+        {"Type": "Expense", "Name": "Rent", "BG Color": "#c1121f"},
+    ]
+
+    monkeypatch.setattr(data, "CATEGORIES_CSV_PATH", fake_csv)
+    monkeypatch.setattr(data.TransactionCategory, "all_categories", [object()])
+    monkeypatch.setattr(data.TransactionCategory, "categories_to_dict", lambda: sample_rows)
+
+    # Act
+    result = data.save_category_to_csv()
+
+    # Assert
+    assert result is True
+    assert fake_csv.exists()
+
+    with open(fake_csv, "r", encoding="utf-8", newline="") as file:
+        saved_rows = list(csv.DictReader(file))
+
+    assert saved_rows == sample_rows
+
+
+def test_save_category_to_csv_no_data(tmp_path, monkeypatch):
+    # Arrange
+    fake_csv = tmp_path / "categories.csv"
+    monkeypatch.setattr(data, "CATEGORIES_CSV_PATH", fake_csv)
+    monkeypatch.setattr(data.TransactionCategory, "all_categories", [])
+
+    # Act
+    result = data.save_category_to_csv()
+
+    # Assert
+    assert result is False
+    assert not fake_csv.exists()
+
+
+def test_save_category_to_csv_missing_directory(tmp_path, monkeypatch):
+    # Arrange
+    bad_path = tmp_path / "non_existent_folder" / "categories.csv"
+    monkeypatch.setattr(data, "CATEGORIES_CSV_PATH", bad_path)
+    monkeypatch.setattr(data.TransactionCategory, "all_categories", [object()])
+
+    # Act
+    result = data.save_category_to_csv()
+
+    # Assert
     assert result is False
