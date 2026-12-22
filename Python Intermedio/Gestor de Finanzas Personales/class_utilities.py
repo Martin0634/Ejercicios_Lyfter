@@ -58,34 +58,37 @@ class Transaction:
     
     @staticmethod
     def switching_data_output(data_type, export=None):
-        data_list = []
-        new_transaction = {}
-        for transaction in Transaction.all_transactions_data:
-            if data_type.strip().lower() == 'dict':
-                new_transaction = {
-                    'Date': transaction.date,
-                    'Description': transaction.description.title(),
-                    'Amount': round(float(transaction.amount), 2),
-                    'Category': transaction.category.title(),
-                    'Type': transaction.type.title(),
-                }
-                if not export:
-                    new_transaction.update({'Background Color': transaction.background_color.strip()})
-            
-            if data_type.strip().lower() == 'list':
-                new_transaction = [
-                    transaction.date,
-                    transaction.description.title(),
-                    round(float(transaction.amount), 2),
-                    transaction.category.title(),
-                    transaction.type.title(),
-                ]
-                    
-                if not export:
-                    new_transaction.append(transaction.background_color.strip())
+        if data_type == 'list' or data_type == 'dict':
+            data_list = []
+            new_transaction = {}
+            for transaction in Transaction.all_transactions_data:
+                if data_type.strip().lower() == 'dict':
+                    new_transaction = {
+                        'Date': transaction.date,
+                        'Description': transaction.description.title(),
+                        'Amount': round(float(transaction.amount), 2),
+                        'Category': transaction.category.title(),
+                        'Type': transaction.type.title(),
+                    }
+                    if not export:
+                        new_transaction.update({'Background Color': transaction.background_color.strip()})
                 
-            data_list.append(new_transaction)
-        return data_list
+                if data_type.strip().lower() == 'list':
+                    new_transaction = [
+                        transaction.date,
+                        transaction.description.title(),
+                        round(float(transaction.amount), 2),
+                        transaction.category.title(),
+                        transaction.type.title(),
+                    ]
+                        
+                    if not export:
+                        new_transaction.append(transaction.background_color.strip())
+                    
+                data_list.append(new_transaction)
+            return data_list
+        else:
+            raise ValueError('Internal error. Invalid parameter.')
     
     @staticmethod
     def get_total_income():

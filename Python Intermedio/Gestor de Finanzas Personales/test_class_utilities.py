@@ -147,6 +147,19 @@ def test_switching_data_output_list():
         'Expense',]
     ]
 
+def test_switching_data_output_invalid_parameter():
+    # Arrange
+    cat = TransactionCategory('expense', 'groceries', '#c1121f')
+    tx = Transaction('2026-12-15', 'hannaford', '12.345', cat)
+    tx.add_valid_transaction()
+    
+    # Act and Assert
+    # Invalid Parameter
+    with pytest.raises(ValueError) as err:
+        Transaction.switching_data_output(data_type='lists')
+    
+    assert str(err.value) == 'Internal error. Invalid parameter.'
+
 # Totals and balance
 def test_totals_and_balance():
     # Arrange

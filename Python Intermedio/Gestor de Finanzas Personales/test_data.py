@@ -187,8 +187,43 @@ def test_save_data_to_csv_no_data(tmp_path, monkeypatch):
     result = data.save_data_to_csv()
 
     # Assert
-    assert result is False
+    assert result == (False, 'No transactions to save.')
     assert not fake_csv.exists()
+
+def test_save_data_to_csv_permission_error(tmp_path, monkeypatch):
+    # Arrange
+    sample_rows = [
+        {
+            "date": "2026-12-10",
+            "description": "December wage",
+            "amount": "2500.00",
+            "type": "Income",
+            "category": "Salary",
+            "color": "#2a9d8f",
+        },
+        {
+            "date": "2026-12-11",
+            "description": "Hannaford",
+            "amount": "85.50",
+            "type": "Expense",
+            "category": "Groceries",
+            "color": "#c1121f",
+        },
+    ]
+    
+    monkeypatch.setattr(data.Transaction, "all_transactions_data", [object()])
+    monkeypatch.setattr(data.Transaction, "switching_data_output", lambda data_type='dict': sample_rows)
+    
+    def raise_permission_error(*args, **kwargs):
+        raise PermissionError("File is open in another program")
+
+    monkeypatch.setattr("builtins.open", raise_permission_error)
+
+    # Act
+    result = data.save_data_to_csv()
+
+    # Assert
+    assert result == (False, 'Error saving file. Access denied.')
 
 
 #export_data_to_new_file()
@@ -285,7 +320,7 @@ def test_save_category_to_csv_happy_path(tmp_path, monkeypatch):
     result = data.save_category_to_csv()
 
     # Assert
-    assert result is True
+    assert result == (True, 'Category saved to file.')
     assert fake_csv.exists()
 
     with open(fake_csv, "r", encoding="utf-8", newline="") as file:
@@ -304,7 +339,7 @@ def test_save_category_to_csv_no_data(tmp_path, monkeypatch):
     result = data.save_category_to_csv()
 
     # Assert
-    assert result is False
+    assert result == (False, 'No categories to save.')
     assert not fake_csv.exists()
 
 
@@ -318,4 +353,19 @@ def test_save_category_to_csv_missing_directory(tmp_path, monkeypatch):
     result = data.save_category_to_csv()
 
     # Assert
-    assert result is False
+    assert result == (False, 'Error saving file. Destination folder not found.')
+
+def test_save_category_to_csv_permission_error(tmp_path, monkeypatch):
+    # Arrange
+    monkeypatch.setattr(data.TransactionCategory, "all_categories", [object()])
+    
+    def raise_permission_error(*args, **kwargs):
+        raise PermissionError("File is open in another program")
+
+    monkeypatch.setattr("builtins.open", raise_permission_error)
+
+    # Act
+    result = data.save_category_to_csv()
+
+    # Assert
+    assert result == (False, 'Error saving file. Access denied.')

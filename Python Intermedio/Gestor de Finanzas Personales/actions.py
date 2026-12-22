@@ -92,11 +92,10 @@ def add_transaction_to_transactions_data(transaction):
     new_transaction.add_valid_transaction()
 
 def filter_transactions_by_date(from_date, to_date):
-    if validate_date(from_date) and validate_date(to_date):
-        filtered_transactions = []
-        for transaction in Transaction.all_transactions_data:
-            if from_date <= transaction.date <= to_date:
-                filtered_transactions.append(transaction)
+    filtered_transactions = []
+    for transaction in Transaction.all_transactions_data:
+        if from_date <= transaction.date <= to_date:
+            filtered_transactions.append(transaction)
     return filtered_transactions
 
 def object_to_list(transactions):

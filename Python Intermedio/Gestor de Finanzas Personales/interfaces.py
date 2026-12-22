@@ -1,20 +1,22 @@
 import FreeSimpleGUI as sg
-from actions import validate_input_text_field, save_new_category, sort_categories_by_type, get_today_date, validate_date, validate_input_amount, add_transaction_to_transactions_data, validate_file_name, filter_transactions_by_date, object_to_list, get_row_color, validate_category, validate_file_folder
+from actions import validate_input_text_field, save_new_category, get_today_date, validate_date, validate_input_amount, add_transaction_to_transactions_data, validate_file_name, filter_transactions_by_date, object_to_list, get_row_color, validate_category, validate_file_folder
 from data import get_transactions_data, save_data_to_csv, export_data_to_new_file, save_category_to_csv, get_categories_data
 from const import HEADERS
 from class_utilities import Transaction, TransactionCategory
+from pathlib import Path
 
 def main_interface():
     
-    if get_transactions_data():
-        flag_loaded_data = True
+    get_transactions = get_transactions_data()
+    get_categories = get_categories_data()
+    if get_transactions and get_categories:
+        flag_loaded_data = 'Data successfully loaded from file.'
+    elif get_transactions:
+        flag_loaded_data = 'Data successfully loaded from file.'
+    elif get_categories:
+        flag_loaded_data = 'Categories data loaded. Add a transaction.'
     else:
-        flag_loaded_data = False
-    
-    if get_categories_data():
-        flag_loaded_data =True
-    else:
-        flag_loaded_data = False
+        flag_loaded_data = 'No data loaded. Add a category'
     
     transactions_data = Transaction.switching_data_output('list')
     
@@ -31,11 +33,7 @@ def main_interface():
     ]
 
     window = sg.Window("Personal Finances Manager", layout)
-    
-    if flag_loaded_data:
-        sg.popup_ok('Data successfully loaded from file.', title='Personal Finance Manger')
-    else:
-        sg.popup_ok('No file found. No data loaded.', title='Personal Finance Manger')
+    sg.popup_ok(flag_loaded_data, title='Personal Finance Manger')
 
     while True:
         event, values = window.read()
@@ -163,10 +161,16 @@ def save_new_category_interface(transaction_type, category_name, category_color)
             break
         if event == 'confirm_new_category':
             if save_new_category(transaction_type, category_name, category_color):
-                save_category_to_csv()
-                sg.popup('Category saved.', title='Personal Finance Manager - Saved Category')
-                window.close()
-                break
+                category_saved = save_category_to_csv()
+                if category_saved[0]:
+                    sg.popup_ok(category_saved[1], title='Personal Finance Manager - Saved Category')
+                    window.close()
+                    break
+                else:
+                    sg.popup_error(category_saved[1], title='Personal Finance Manager - Not Saved Category')
+                    TransactionCategory.all_categories.pop()
+                    window.close()
+                    break
             else:
                 sg.popup_ok('Category already exists.', title='Personal Finance Manager')
                 window.close()
@@ -263,6 +267,7 @@ def export_data_interface():
             window.close()
             break
         
+        print(values['new_file_path'])
         form_validations = [
             validate_file_name(values['new_file_name']),
             validate_file_folder(values['new_file_path'])
@@ -281,7 +286,9 @@ def export_data_interface():
             window['show_new_file_path'].update(values['new_file_path'])
         
         if event == 'save_file_btn':
-            file_path = f"{values['new_file_path']}{values['new_file_name']}.csv"
+            folder_path = Path(values['new_file_path'])
+            file_name = f"{values['new_file_name']}.csv"
+            file_path = folder_path / file_name
             export_result = export_data_to_new_file(file_path)
             if not export_result[0]:
                 sg.popup_ok(export_result[1], title='Personal Finance Manager')

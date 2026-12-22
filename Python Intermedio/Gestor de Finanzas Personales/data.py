@@ -41,7 +41,7 @@ def get_categories_data():
 
 def save_data_to_csv():
     if not Transaction.all_transactions_data:
-        return False
+        return False, 'No transactions to save.'
     try:
         with open(CSV_PATH, 'w', encoding='utf-8', newline='') as file:
             data_to_dict = Transaction.switching_data_output('dict')
@@ -57,7 +57,7 @@ def save_data_to_csv():
 
 def save_category_to_csv():
     if not TransactionCategory.all_categories:
-        return False
+        return False, 'No categories to save.'
     try:
         with open(CATEGORIES_CSV_PATH, 'w', encoding='utf-8', newline='') as file:
             categories_to_dict = TransactionCategory.categories_to_dict()
@@ -65,9 +65,11 @@ def save_category_to_csv():
             writer = csv.DictWriter(file, fieldnames=headers)
             writer.writeheader()
             writer.writerows(categories_to_dict)
-            return True
+            return True, 'Category saved to file.'
     except FileNotFoundError as err:
-        return False
+        return False, 'Error saving file. Destination folder not found.'
+    except PermissionError as err:
+        return False, 'Error saving file. Access denied.'
 
 def export_data_to_new_file(user_path):
     if not Transaction.all_transactions_data:
